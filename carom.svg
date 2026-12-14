@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Carom</title>
+  <style>@media (prefers-color-scheme: dark) { .rim { fill: #f7f6f3 } }</style>
+  <path class="rim" fill="#191919" d="M15 3a14 14 0 1 0 14 14h-5.5A8.5 8.5 0 1 1 15 8.5Z"/>
+  <path fill="#e44732" d="m10.5 21.5 6-13 1.6 3.1L28 1.7 30.3 4l-9.9 9.9 3.1 1.6Z"/>
+</svg>

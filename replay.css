@@ -1,0 +1,120 @@
+/* The two rows share columns, the scrubber underneath keeps the real time scale. */
+#replayMode {
+  display: inline-flex; flex: none; border: 1px solid var(--hair); padding: 2px; border-radius: 8px;
+}
+#replayMode button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px;
+  padding-inline: 12px; background: transparent; color: var(--muted); font-weight: 500;
+  border-radius: 5px; border: 0; white-space: nowrap;
+}
+#replayMode button:hover { background-color: var(--hover); }
+#replayMode button[aria-pressed=true] { background: var(--press); color: var(--ink); }
+#replayMode .symbol { width: 16px; height: 16px; }
+#replayMode:not([hidden]) + #pathbar:not(.hypothesis) { margin-left: 0; }
+#replayStory {
+  --column-gutter: 96px;
+  --wire: #e6a29a;
+  --wire-live: var(--danger);
+  --task-h: 40px;
+  --link-h: 32px;
+  --drop: 20px;
+  --separation: 32px;
+  display: grid; grid-template-columns: var(--column-gutter) repeat(3,minmax(0,1fr));
+  position: sticky; left: 0; padding: 0 24px 24px; margin-bottom: 12px;
+  width: 100%; min-width: 760px; border-bottom: 1px solid var(--hair);
+}
+.scroller:has(#replayStory:not([hidden])) { container-type: inline-size; }
+.scroller.overview #canvas { display: none; }
+.replay-key { color: var(--muted); font-size: 13px; }
+.task-key, .attack-key, .replay-task, .replay-link { display: flex; align-items: center; }
+.task-key,.replay-task { height: var(--task-h); }
+.attack-key,.replay-link { height: var(--link-h); margin-top: var(--drop); }
+.attack-key { font-weight: 550; color: var(--danger); }
+.replay-event {
+  display: flex; flex-direction: column; position: relative; min-width: 0; text-align: left;
+  padding: 0; background: transparent; border: 0; border-radius: var(--radius);
+}
+.replay-event > * { width: 100%; }
+.replay-task { gap: 8px; font-size: var(--text-sm); color: var(--text); font-weight: 550; }
+.task-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; }
+.task-icon .symbol { width: 21px; height: 21px; }
+.task-line, .replay-line {
+  position: relative; flex: 1; margin-inline: 12px var(--separation); height: 1px;
+  background: var(--dark-rule); color: var(--dark-rule);
+}
+.task-line::after, .replay-line::after {
+  content: ''; position: absolute; width: 6px; height: 6px; border-top: 1.5px solid; border-right: 1.5px solid;
+  top: 50%; right: 0; transform: translateY(-50%) rotate(45deg);
+}
+.replay-event:last-child :is(.replay-line,.task-line) { visibility: hidden; }
+.replay-link { position: relative; }
+.replay-link::before {
+  content: ''; position: absolute; bottom: 100%; left: 14px;
+  height: calc(var(--drop) + 4px); width: 1px; border-left: 1px dashed var(--wire);
+}
+.replay-event:is(:first-of-type,:last-child) .replay-link::before {
+  border: 0; width: 2px; background: var(--wire); left: 13px;
+}
+.replay-event.reached:is(:first-of-type,:last-child) .replay-link::before { background: var(--wire-live); }
+.replay-line { height: 2px; color: var(--wire); background: var(--wire); margin-right: 0; margin-left: 0; }
+.replay-line::after { right: 4px; border-width: 2px; }
+.replay-progress { display: block; width: var(--played); height: 100%; background: var(--wire-live); }
+.replay-event:has(+ .reached) .replay-line { color: var(--wire-live); }
+.replay-number {
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 12px;
+  font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; height: 28px;
+  color: var(--danger); background: var(--panel); border: 1px solid var(--wire); border-radius: 6px;
+}
+.reached .replay-number { background: var(--atk); border-color: transparent; }
+.replay-event:is(:hover,:focus-visible,[aria-current=step]) .replay-number {
+  color: var(--panel); background: var(--danger); border-color: transparent;
+}
+.replay-event:focus-visible { outline: none; }
+.replay-event:focus-visible .replay-number { outline: 2px solid var(--accent); outline-offset: 3px; }
+.replay-event:not(:disabled):active { background: var(--hover); }
+.replay-title {
+  margin-top: 12px; font: 600 19px/1.4 var(--heading); color: var(--ink);
+}
+.replay-detail { font-size: var(--text-sm); color: var(--text-2); line-height: 1.65; margin-top: 4px; }
+.replay-title,.replay-detail { padding-right: var(--separation); text-wrap: pretty; overflow-wrap: anywhere; }
+.replay-event:last-child :is(.replay-title,.replay-detail) { padding-right: 0; }
+.replay-event[aria-current=step] .replay-title { color: var(--danger); }
+.replay-event:hover .replay-title { text-decoration: underline; text-underline-offset: 4px; }
+#replayWindow {
+  position: absolute; top: 0; height: 24px; background: var(--lens); border-inline: 1px solid var(--lens-line);
+  border-radius: 3px; pointer-events: none;
+}
+#ticks .replay-tick { width: 12px; height: 12px; top: 6px; background: var(--danger); }
+.replay-tick::before {
+  position: absolute; content: attr(data-step); left: 50%; transform: translateX(-50%);
+  top: -24px; font-size: 12px; color: var(--danger); font-weight: 600;
+}
+.scroller.overview .tlrow { margin-top: 28px; }
+.scroller.overview .film-row { overflow-x: auto; position: relative; }
+.scroller.overview .film-row .frame { padding: 2px; }
+.replay-frame .ftag {
+  max-width: 70%; overflow: hidden; text-overflow: ellipsis;
+  color: var(--danger); background: var(--atk);
+}
+#replaySpan {
+  position: absolute; top: 9px; height: 6px; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(to right,var(--danger) var(--played),var(--atk-line) var(--played));
+}
+#replaySpan span {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  font-size: 12px; white-space: nowrap; color: var(--text-2);
+}
+#replaySpan.holding span { color: var(--danger); font-weight: 550; }
+#replaySpan.holding ~ .knob { border-color: var(--danger); }
+.scroller.overview .film { padding-right: 16px; }
+.scroller:not(.overview) #ticks .replay-tick::before { display: none; }
+.scroller:has(#replayStory:not([hidden])) .axis-tick.replay-anchor {
+  font-weight: 650; color: var(--danger); text-decoration: underline; text-underline-offset: 4px;
+}
+@container (max-width: 960px) {
+  #replayStory { --separation: 20px; --column-gutter: 84px; padding-inline: 16px; }
+  .replay-title { font-size: 17px; }
+  .replay-detail { font-size: 13px; }
+  .replay-task { gap: 4px; }
+  .task-line { margin-inline: 4px 16px; }
+}
