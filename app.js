@@ -17,7 +17,7 @@ import { t as tr, setLang, getLang, phaseLabel, groupLabel, harmLabel } from './
 import { buildDag, layoutDag, connected, dagStep } from './dag.js';
 import { dagSVG, nodeLabel, PALETTE } from './dagview.js';
 import { renderLibrary, showScene, showContext, explanation, initialSceneStep, outcomeLabel, trialLabel, trialSource, stepTitle, glyph, caseLabel, say, exportScene } from './scene.js';
-import { drawOutline, outlineSVG } from './outline.js';
+import { drawOutline, outlineSVG } from './outline.js?v=2';
 import { tourSteps } from './tour.js';
 import { replayEvents, drawReplay, advanceReplay, replaySVG } from './replay.js';
 
@@ -545,7 +545,7 @@ function renderDag() {
   const full = S.dag.full;
   const outline = $('outline');
   $('dagMode').setAttribute('aria-label',say('依赖图显示方式','Diagram view'));
-  $('briefDag').replaceChildren(glyph('list'),say('任务主线','Task flow'));
+  $('briefDag').replaceChildren(glyph('branch'),say('任务主线','Task flow'));
   $('fullDag').replaceChildren(glyph('dag'),say('完整图','Full graph'));
   $('briefDag').setAttribute('aria-pressed',String(!full));
   $('fullDag').setAttribute('aria-pressed',String(full));
