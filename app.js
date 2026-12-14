@@ -17,6 +17,7 @@ import { t as tr, setLang, getLang, phaseLabel, groupLabel, harmLabel } from './
 import { buildDag, layoutDag, connected, dagStep } from './dag.js';
 import { dagSVG, nodeLabel, PALETTE } from './dagview.js';
 import { renderLibrary, showScene, showContext, explanation, initialSceneStep, outcomeLabel, trialLabel, trialSource, stepTitle, glyph, caseLabel, say, exportScene } from './scene.js';
+import { drawOutline, outlineSVG } from './outline.js';
 import { tourSteps } from './tour.js';
 import { replayEvents, drawReplay, advanceReplay, replaySVG } from './replay.js';
 
@@ -95,7 +96,7 @@ const S = {
   // The block holding the step view's one Tab stop; it follows the keyboard about.
   stepFocus: null,
   // `focus` is the node holding the graph's one Tab stop; it follows the keyboard about.
-  dag: { graph: null, L: null, scale: 0, natW: 0, natH: 0, fit: false, focus: null },
+  dag: { full: false, graph: null, L: null, scale: 0, natW: 0, natH: 0, fit: false, focus: null },
 };
 const live = new Map();
 let popOpen = null;
@@ -296,6 +297,8 @@ function setBundle(bundle, src, run = null) {
   S.L = null;
   S.dag.L = null;
   S.dag.focus = null;
+  S.dag.full = false;
+  $('outline').scrollTop = 0;
   S.stepFocus = null;
   $('scene').scrollTop = 0;
   scroller.scrollLeft = scroller.scrollTop = 0;
@@ -337,6 +340,7 @@ function updateView() {
   $('context').hidden = false;
   $('pathbar').hidden = scene;
   dagWrap.hidden = v !== 'dag';
+  $('dagMode').hidden = dagWrap.hidden;
   scroller.hidden = v !== 'steps';
   appEl.classList.toggle('dag-mode', v === 'dag');
   appEl.classList.toggle('scene-mode', scene);
@@ -538,6 +542,26 @@ function dagTitle() {
 }
 
 function renderDag() {
+  const full = S.dag.full;
+  const outline = $('outline');
+  $('dagMode').setAttribute('aria-label',say('依赖图显示方式','Diagram view'));
+  $('briefDag').replaceChildren(glyph('list'),say('任务主线','Task flow'));
+  $('fullDag').replaceChildren(glyph('dag'),say('完整图','Full graph'));
+  $('briefDag').setAttribute('aria-pressed',String(!full));
+  $('fullDag').setAttribute('aria-pressed',String(full));
+  outline.hidden = full;
+  dagWrap.querySelector('.dagtools').hidden = dagView.hidden = !full;
+  if (!full) {
+    renderTop();
+    drawOutline(outline, S, step => {
+      S.t = step;
+      S.expanded = false;
+      setView('steps');
+      jumpReplay(step);
+      track.focus({preventScroll:true});
+    });
+    return;
+  }
   const bundle = S.src && S.src.bundle;
   if (!bundle) return;
   const graph = buildDag(bundle, S.tg);
@@ -688,6 +712,7 @@ function exportContext() {
 }
 
 function dagExportSVG() {
+  if (!S.dag.full) return outlineSVG(S, $('sceneTitle').textContent);
   if (!S.dag.L) return '';
   // An exported picture outlives the page it came from, so a W that is not this run's has
   // to say so here as well, not only in the top bar.
@@ -2610,7 +2635,7 @@ function exportSVG() {
   const tg = curTarget();
   const base = (S.src && S.src.imported ? S.src.label : m.taskId).replace(/[^\w.-]+/g, '_');
   const run = (S.run?.name || base).replace(/[^\w.-]+/g, '_').slice(-115);
-  const view = scene ? 'scene' : dag ? 'dag' : overview ? `overview${S.t}` : `step${S.t}`;
+  const view = scene ? 'scene' : dag ? (S.dag.full ? 'dag' : 'flow') : overview ? `overview${S.t}` : `step${S.t}`;
   const tag = tg ? `_hypothesis${tg.index + 1}` : '';
   const name = `${run}_${S.run?.outcome || 'trial'}${tag}_${view}.svg`;
   const blob = new Blob([content], { type: 'image/svg+xml' });
@@ -2715,6 +2740,14 @@ function bindEvents() {
     b.addEventListener('click', () => setView(b.dataset.view)),
   );
   $('dagFit').addEventListener('click', () => fitDag());
+  for (const [id, full] of [['briefDag', false], ['fullDag', true]]) {
+    $(id).addEventListener('click', () => {
+      if (S.dag.full === full) return;
+      closeDrawer();
+      S.dag.full = full;
+      renderDag();
+    });
+  }
   $('dagZoom').addEventListener('click', () => openDagAtDefault());
   $('dagIn').addEventListener('click', () => zoomDag(1.25));
   $('dagOut').addEventListener('click', () => zoomDag(0.8));
@@ -2916,7 +2949,8 @@ function bindEvents() {
       if (k === 'Escape') {
         if (popOpen) closePops();
         else if (S.sel) closeDrawer();
-      } else if (k === '+' || k === '=') zoomDag(1.25);
+      } else if (!S.dag.full) return;
+      else if (k === '+' || k === '=') zoomDag(1.25);
       else if (k === '-' || k === '_') zoomDag(0.8);
       else if (k === '0' && !e.metaKey && !e.ctrlKey && !e.altKey) selectTarget(-1);
       else if (/^[1-9]$/.test(k) && !e.metaKey && !e.ctrlKey && !e.altKey) {

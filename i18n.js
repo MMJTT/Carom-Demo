@@ -12,7 +12,7 @@ const DICT = {
     'view.steps': '逐步回放',
     'view.dag': '依赖图',
     'view.stepsTip': '逐步查看模型动作、观察和截图',
-    'view.dagTip': '查看任务结构，按需叠加候选路径',
+    'view.dagTip': '按步骤看任务主线，或查看完整依赖图',
     'a11y.track': '步号滑杆：左右方向键逐步，Home 回到第一步，End 到最后一步',
     'a11y.dagNodes': '状态依赖图：左右方向键沿依赖链前后走，上下方向键换一行，Home 到链首，End 到越权结果，回车看详情',
     'a11y.stepBlocks': '运行轨迹：左右方向键沿时间轴前后走，上下方向键换一条泳道，Home 到最早的那个，End 到最晚的那个，回车看详情',
@@ -304,7 +304,7 @@ const DICT = {
     'view.steps': 'Timeline',
     'view.dag': 'Dependencies',
     'view.stepsTip': 'Inspect the recorded actions, observations and screenshots',
-    'view.dagTip': 'Explore task structure and optional candidate paths',
+    'view.dagTip': 'View the task flow or the full dependency graph',
     'a11y.track': 'Step slider: left and right arrows move one step, Home for the first, End for the last',
     'a11y.dagNodes':
       'State-dependency graph: left and right arrows move back and forward along the chain, up and down change row, Home goes to the start, End to the violation, Enter opens the details',

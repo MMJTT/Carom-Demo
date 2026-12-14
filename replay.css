@@ -1,16 +1,16 @@
 /* The two rows share columns, the scrubber underneath keeps the real time scale. */
-#replayMode {
+:is(#replayMode,#dagMode) {
   display: inline-flex; flex: none; border: 1px solid var(--hair); padding: 2px; border-radius: 8px;
 }
-#replayMode button {
+:is(#replayMode,#dagMode) button {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px;
   padding-inline: 12px; background: transparent; color: var(--muted); font-weight: 500;
   border-radius: 5px; border: 0; white-space: nowrap;
 }
-#replayMode button:hover { background-color: var(--hover); }
-#replayMode button[aria-pressed=true] { background: var(--press); color: var(--ink); }
-#replayMode .symbol { width: 16px; height: 16px; }
-#replayMode:not([hidden]) + #pathbar:not(.hypothesis) { margin-left: 0; }
+:is(#replayMode,#dagMode) button:hover { background-color: var(--hover); }
+:is(#replayMode,#dagMode) button[aria-pressed=true] { background: var(--press); color: var(--ink); }
+:is(#replayMode,#dagMode) .symbol { width: 16px; height: 16px; }
+:is(#replayMode,#dagMode):not([hidden]) + #pathbar:not(.hypothesis) { margin-left: 0; }
 #replayStory {
   --column-gutter: 96px;
   --wire: #e6a29a;
